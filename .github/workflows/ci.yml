@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  BUILD_TYPE: Release
+
+jobs:
+  build-and-test:
+    strategy:
+      matrix:
+        compiler: [g++, clang++]
+        os: [ubuntu-24.04]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configure CMake (GCC)
+        if: matrix.compiler == 'g++'
+        run: >
+          cmake -B build -G Ninja
+          -DCMAKE_CXX_COMPILER=g++-14
+          -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }}
+          -DAIRTG_ENABLE_ASAN=ON
+
+      - name: Configure CMake (Clang)
+        if: matrix.compiler == 'clang++'
+        run: >
+          cmake -B build -G Ninja
+          -DCMAKE_CXX_COMPILER=clang++-18
+          -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }}
+          -DAIRTG_ENABLE_ASAN=ON
+
+      - name: Build
+        run: cmake --build build --config ${{ env.BUILD_TYPE }} --parallel $(nproc)
+
+      - name: Run tests
+        working-directory: build
+        run: ctest --output-on-failure -j $(nproc)
+
+      - name: Run benchmarks (smoke)
+        working-directory: build
+        run: ./bm_mutation_pipeline --benchmark_min_time=0.01s

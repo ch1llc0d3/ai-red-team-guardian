@@ -1,0 +1,47 @@
+# Build
+build/
+cmake-build-*/
+out/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+*.egg
+.venv/
+venv/
+.pytest_cache/
+.vite/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# C++
+*.o
+*.obj
+*.exe
+*.so
+*.dylib
+*.dll
+*.a
+*.lib
+
+# Sanitizer logs
+asan.*
+tsan.*
+
+# Benchmark results
+*.benchmark
+
+# Generated compile_commands
+compile_commands.json
